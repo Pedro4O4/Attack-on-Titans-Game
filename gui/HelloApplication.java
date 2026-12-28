@@ -1,4 +1,6 @@
 package game.gui;
+import game.engine.dataloader.DataLoader;
+import game.engine.weapons.*;
 import javafx.animation.TranslateTransition;
 import javafx.util.Duration;
 
@@ -8,7 +10,6 @@ import game.engine.exceptions.InsufficientResourcesException;
 import game.engine.exceptions.InvalidLaneException;
 import game.engine.lanes.Lane;
 import game.engine.titans.*;
-import game.engine.weapons.WeaponRegistry;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -25,6 +26,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public class HelloApplication extends Application implements EventHandler<ActionEvent> {
 
@@ -34,7 +37,7 @@ public class HelloApplication extends Application implements EventHandler<Action
     private RadioButton easy;
     private RadioButton hard;
     private static Battle battle;
-    private WeaponRegistry weaponRegistry;
+    private static WeaponRegistry weaponRegistry;
     private Button piercingCannon = new Button("Piercing Cannon");
     private Button walltrap = new Button("WallTrap");
     private Button volleySpreadCannon = new Button("volleySpreadCannon");
@@ -64,8 +67,28 @@ public class HelloApplication extends Application implements EventHandler<Action
 
 
 
+
     @Override
     public void start(Stage primaryStage) throws IOException {
+        // Load weapon registry data
+        HashMap<Integer, WeaponRegistry> weaponRegistryMap = DataLoader.readWeaponRegistry();
+        List<WeaponRegistry> weaponRegistries = new ArrayList<>();
+
+        // Assuming you want to use the weapons with codes 1, 2, 3, and 4
+        for (int i = 1; i <= 4; i++) {
+            WeaponRegistry registry = weaponRegistryMap.get(i);
+            if (registry != null) {
+                weaponRegistries.add(registry);
+            }
+        }
+
+        // Initialize weaponRegistry with the first weapon registry for demonstration
+        if (!weaponRegistries.isEmpty()) {
+            weaponRegistry = weaponRegistries.get(0);
+        }
+
+// Now you have a list of weapon registries for codes 1, 2, 3, and 4 1
+
         AnchorPane root = new AnchorPane();
         root = Hardmode();
         root = new AnchorPane();
@@ -156,70 +179,25 @@ public class HelloApplication extends Application implements EventHandler<Action
 
         lanes = new ArrayList<>();
         lanes.addAll(battle.getLanes());
-        piercingCannon = new Button("PiercingCannon"+"\n" +"price" +"25"+ "\n"+"Damage"+"10");
+        piercingCannon = new Button("PiercingCannon" + "\n" + "price" + "25" + "\n" + "Damage" + "10");
         piercingCannon.setPrefSize(162, 85);
         piercingCannon.setFont(new Font("Ink Free", 18));
-        piercingCannon.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                //   if(!battle.isGameOver())
-                displayAlert(1);
+        piercingCannon.setOnAction(event -> displayAlert(1));
 
-            }
-
-        });
-
-//        private void displayAlert(String title, String message) {
-//            Stage alertStage = new Stage();
-//            alertStage.setTitle(title);
-//
-//            Label label = new Label(message);
-//            Button closeButton = new Button("Continue Shopping");
-//            //closing is predefined
-//            closeButton.setOnAction(event -> alertStage.close());
-//
-//            BorderPane pane = new BorderPane();
-//            pane.setTop(label);
-//            pane.setCenter(closeButton);
-//
-//            Scene scene = new Scene(pane, 500, 100);
-//            alertStage.setScene(scene);
-//            alertStage.show();
-//        }
         walltrap = new Button("walltrap\nprice 100\nDmage 5");
         walltrap.setPrefSize(162, 85);
         walltrap.setFont(new Font("Ink Free", 18));
-        walltrap.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                //  if(!battle.isGameOver())
-                displayAlert(4);
+        walltrap.setOnAction(event -> displayAlert(4));
 
-            }
-        });
         volleySpreadCannon = new Button("VolleySpreadCannon\nprice 100\nDmege 5");
         volleySpreadCannon.setPrefSize(162, 85);
         volleySpreadCannon.setFont(new Font("Ink Free", 15));
-        volleySpreadCannon.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                // if(!battle.isGameOver())
-                displayAlert(3);
-
-            }
-        });
+        volleySpreadCannon.setOnAction(event -> displayAlert(3));
 
         snipercannon = new Button("SniperCannon\n price 25 \n damage 35");
         snipercannon.setPrefSize(168, 85);
         snipercannon.setFont(new Font("Ink Free", 18));
-        snipercannon.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                //   if(!battle.isGameOver())
-                displayAlert(2);
-
-            }
-        });
+        snipercannon.setOnAction(event -> displayAlert(2));
 
         hBox.getChildren().addAll(piercingCannon, walltrap, volleySpreadCannon, snipercannon);
 
@@ -281,37 +259,37 @@ public class HelloApplication extends Application implements EventHandler<Action
         wall3.setFill(javafx.scene.paint.Color.DODGERBLUE);
         wall3.setStroke(javafx.scene.paint.Color.BLACK);
 
-        Label   l5 = new Label("Health" );
+        Label l5 = new Label("Health");
         l5.setLayoutX(10);
         l5.setLayoutY(164);
         l5.setPrefSize(139, 17);
         l5.setFont(new Font("Javanese Text", 14));
 
-        Label  l6 = new Label("Damage"  );
+        Label l6 = new Label("Damage");
         l6.setLayoutX(10);
         l6.setLayoutY(184);
         l6.setPrefSize(139, 17);
         l6.setFont(new Font("Javanese Text", 14));
 
-        Label   l7 = new Label("Health");
+        Label l7 = new Label("Health");
         l7.setLayoutX(10);
         l7.setLayoutY(370);
         l7.setPrefSize(139, 17);
         l7.setFont(new Font("Javanese Text", 14));
 
-        Label    l8 = new Label("Damage" );
+        Label l8 = new Label("Damage");
         l8.setLayoutX(10);
         l8.setLayoutY(390);
         l8.setPrefSize(139, 17);
         l8.setFont(new Font("Javanese Text", 14));
 
-        Label    l9 = new Label("Health" );
+        Label l9 = new Label("Health");
         l9.setLayoutX(10);
         l9.setLayoutY(572);
         l9.setPrefSize(139, 17);
         l9.setFont(new Font("Javanese Text", 14));
 
-        Label l10 = new Label("Damage" );
+        Label l10 = new Label("Damage");
         l10.setLayoutX(10);
         l10.setLayoutY(592);
         l10.setPrefSize(139, 17);
@@ -321,15 +299,19 @@ public class HelloApplication extends Application implements EventHandler<Action
         passTurnEasy.setLayoutX(410);
         passTurnEasy.setLayoutY(126);
         passTurnEasy.setPrefSize(243, 25);
-        passTurnEasy.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-
-               battle.passTurn();
-               PassturnEasy(event);
-                moveTitan();
-            }
+        passTurnEasy.setOnAction(event -> {
+            battle.passTurn();
+            PassturnEasy(event);
+            moveTitan();
         });
+
+        Button showWeaponDetailsButton = new Button("Show Weapon Details");
+        showWeaponDetailsButton.setLayoutX(650);
+        showWeaponDetailsButton.setLayoutY(126);
+        showWeaponDetailsButton.setPrefSize(100, 50);
+        showWeaponDetailsButton.setFont(new Font("Ink Free", 15));
+        showWeaponDetailsButton.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-background-radius: 10;");
+        showWeaponDetailsButton.setOnAction(event -> showWeaponSelectionDialog());
 
         gridPane1 = createGridPane();
         gridPane1.setLayoutX(156);
@@ -343,7 +325,7 @@ public class HelloApplication extends Application implements EventHandler<Action
         gridPane3.setLayoutX(156);
         gridPane3.setLayoutY(573);
 
-        root.getChildren().addAll(hBox, Turn, Phase, Score, Res, line1, line2, line3, line4, wall1, wall2, wall3, l5, l6, l7, l8, l9, l10, passTurnEasy, gridPane1, gridPane2, gridPane3);
+        root.getChildren().addAll(hBox, Turn, Phase, Score, Res, line1, line2, line3, line4, wall1, wall2, wall3, l5, l6, l7, l8, l9, l10, passTurnEasy, showWeaponDetailsButton, gridPane1, gridPane2, gridPane3);
 
         return root;
     }
@@ -684,12 +666,12 @@ public class HelloApplication extends Application implements EventHandler<Action
         }
     }
 
+
     private void displayAlert(int code) {
         Stage alertStage = new Stage();
         alertStage.setTitle("Weapon Shop");
         VBox vbox = new VBox(10);
         vbox.setPrefSize(200, 500);
-
 
         vboxButtonLane.getChildren().clear();
 
@@ -698,20 +680,19 @@ public class HelloApplication extends Application implements EventHandler<Action
             Button laneButton = new Button("Lane " + (i + 1));
             laneButton.setPrefSize(100, 100);
 
-
             laneButton.setOnAction(event -> {
-                if(battle.isGameOver()){
-                    showError("abl3");
-                }else {
+                if (battle.isGameOver()) {
+                    showError("Game Over");
+                } else {
                     try {
                         battle.purchaseWeapon(code, lane);
                     } catch (InsufficientResourcesException | InvalidLaneException e) {
                         showError(e.getMessage());
                     }
                     alertStage.close();
+                    moveTitan();
                 }
             });
-
 
             vbox.getChildren().add(laneButton);
         }
@@ -853,6 +834,7 @@ public class HelloApplication extends Application implements EventHandler<Action
                     rectangle.setWidth(70);
                     rectangle.setHeight(70);
                 } else if (t instanceof ColossalTitan) {
+
                     rectangle.setFill(Color.BLACK);
                     rectangle.setTranslateY(20);
                     rectangle.setWidth(90);
@@ -901,6 +883,56 @@ public class HelloApplication extends Application implements EventHandler<Action
 
             count++;
         }
+
+    }
+    private void showWeaponSelectionDialog() {
+        Stage dialogStage = new Stage();
+        dialogStage.setTitle("Select Weapon");
+
+        VBox vbox = new VBox(10);
+        vbox.setAlignment(Pos.CENTER);
+        vbox.setPrefSize(300, 400);
+
+        Label instructionLabel = new Label("Select a weapon to view details:");
+        instructionLabel.setFont(new Font("Arial", 16));
+
+        ComboBox<String> weaponComboBox = new ComboBox<>();
+        weaponComboBox.getItems().addAll("Piercing Cannon", "Sniper Cannon", "Volley Spread Cannon", "Wall Trap");
+
+        Label weaponDetailsLabel = new Label();
+        weaponDetailsLabel.setFont(new Font("Arial", 14));
+        weaponDetailsLabel.setWrapText(true);
+
+        weaponComboBox.setOnAction(event -> {
+            String selectedWeapon = weaponComboBox.getValue();
+            Weapon weapon = null;
+            switch (selectedWeapon) {
+                case "Piercing Cannon":
+                    weapon = new PiercingCannon(weaponRegistry.getDamage());
+                    break;
+                case "Sniper Cannon":
+                    weapon = new SniperCannon(weaponRegistry.getDamage());
+                    break;
+                case "Volley Spread Cannon":
+                    weapon = new VolleySpreadCannon(weaponRegistry.getDamage(), weaponRegistry.getMinRange(), weaponRegistry.getMaxRange());
+                    break;
+                case "Wall Trap":
+                    weapon = new WallTrap(weaponRegistry.getDamage());
+                    break;
+            }
+            if (weapon != null) {
+                weaponDetailsLabel.setText("Weapon: " + weapon.getClass().getSimpleName() + "\nPrice: " + weaponRegistry.getPrice() + "\nDamage: " + weapon.getDamage());
+            }
+        });
+
+        Button closeButton = new Button("Close");
+        closeButton.setOnAction(event -> dialogStage.close());
+
+        vbox.getChildren().addAll(instructionLabel, weaponComboBox, weaponDetailsLabel, closeButton);
+
+        Scene scene = new Scene(vbox);
+        dialogStage.setScene(scene);
+        dialogStage.show();
     }
         public static void main (String[]args){
             launch(args);
